@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalimati – Prototipe Aplikasi Mufradat Bahasa Arab</title>
+<meta name="claude:search" content="Prototipe interaktif Kalimati, aplikasi mobile belajar kosakata bahasa Arab tema keluarga untuk siswa MTs kelas 7. Siswa membuka kartu kata, mengetuk pohon keluarga, mengerjakan kuis, dan mengatur aksesibilitas. Tampilan hijau dan krem, mirip aplikasi belajar bahasa seperti flashcard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#FBF6E9;--card:#fff;--ink:#1A1A1A;--pri:#1F5A3D;--pt:#1F5A3D;--on:#fff;--line:#C9BFA3;--ok:#1B6E3C;--okb:#E7F3EA;--no:#B3261E;--nob:#FBE9E7;--gold:#7A5C0A;--soft:#E5DDC6;--ar:28px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14201A;--card:#1D2B24;--ink:#F1EBDA;--pri:#2F7A55;--pt:#8FD3A8;--line:#3C4F44;--ok:#7BD99B;--okb:#173325;--no:#FF9A90;--nob:#3A1E1B;--gold:#E3BF62;--soft:#2A3B32}}
+:root[data-theme="dark"]{--bg:#14201A;--card:#1D2B24;--ink:#F1EBDA;--pri:#2F7A55;--pt:#8FD3A8;--line:#3C4F44;--ok:#7BD99B;--okb:#173325;--no:#FF9A90;--nob:#3A1E1B;--gold:#E3BF62;--soft:#2A3B32}
+:root.hc{--bg:#fff;--card:#fff;--ink:#000;--pri:#0B3A22;--pt:#0B3A22;--line:#000;--soft:#ddd;--ok:#0B5A26;--no:#8C0000;--gold:#5A4200}
+*{box-sizing:border-box}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Liberation Sans",Arial,sans-serif}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--pri);color:var(--on);display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-weight:bold;z-index:5}
+header button{background:none;border:0;color:var(--on);font-size:20px;min-width:48px;min-height:48px;margin:-8px -8px -8px 0}
+main{flex:1;padding:16px 16px 84px}
+.ar{font-family:Amiri,"Traditional Arabic","Noto Naskh Arabic",serif;direction:rtl;unicode-bidi:isolate;line-height:1.9;font-size:var(--ar)}
+.big{font-size:calc(var(--ar)*1.7);text-align:center}.c{text-align:center}
+.btn,.btn2{display:block;width:100%;min-height:48px;border-radius:12px;font:bold 16px/1.3 "Liberation Sans",Arial,sans-serif;padding:10px;margin:10px 0;cursor:pointer;text-align:center;font-family:inherit}
+.btn{background:var(--pri);color:var(--on);border:2px solid var(--pri)}
+.btn2{background:transparent;color:var(--pt);border:2px solid var(--pt)}
+.btn .ar{font-size:22px;line-height:1.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.card.lock{border:2px dashed var(--line);opacity:.9}
+.hc .card{border-width:2px}
+.tiles{display:flex;gap:8px}.tiles button{flex:1;min-height:72px;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--ink);font-family:inherit;font-size:14px}
+.tiles .ar{font-size:20px;display:block;line-height:1.6}
+.prog{height:8px;background:var(--soft);border-radius:4px;margin:6px 0}.prog i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+.nav button{flex:1;min-height:56px;background:none;border:0;color:var(--ink);font:14px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.nav .on{color:var(--pt);font-weight:bold;border-top:3px solid var(--pt)}
+.img{height:150px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:64px;background:var(--card)}
+.img small{font-size:13px;color:var(--ink)}
+.row{display:flex;gap:10px;justify-content:center}
+.fam{font-size:40px;text-align:center;margin:8px 0}
+.tabs{display:flex;background:var(--soft);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.tabs button{flex:1;min-height:48px;border:0;background:none;color:var(--ink);font:bold 15px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.tabs .on{background:var(--card);border-bottom:3px solid var(--pt);color:var(--pt)}
+.tree{display:flex;flex-direction:column;align-items:center;gap:6px}
+.tree .r{display:flex;gap:28px}
+.node{width:92px;min-height:88px;background:var(--card);border:2px solid var(--pt);border-radius:14px;color:var(--ink);font-family:inherit;font-size:30px;padding:4px}
+.node .ar{display:block;font-size:22px;line-height:1.6}.node.hl{background:var(--pri);color:var(--on)}.node.hl .ar{color:var(--on)}
+.bubble{background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 14px;text-align:center;margin:12px auto;max-width:280px}
+.opt{display:block;width:100%;min-height:48px;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;margin:8px 0;font:bold 16px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.opt.ok{border-color:var(--ok);background:var(--okb);color:var(--ok)}.opt.no{border-color:var(--no);background:var(--nob);color:var(--no)}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}
+.sw{min-width:92px;min-height:48px;border-radius:24px;border:2px solid var(--pt);background:none;color:var(--pt);font:bold 14px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.sw[aria-checked="true"]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.seg{display:flex;border:2px solid var(--pt);border-radius:10px;overflow:hidden;margin:8px 0}
+.seg button{flex:1;min-height:48px;border:0;background:none;color:var(--pt);font:14px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.seg .on{background:var(--pri);color:var(--on);font-weight:bold}
+.chip{display:inline-block;border:1.5px solid var(--pt);border-radius:16px;padding:0 14px;margin:0 6px 6px 0}.chip .ar{font-size:20px}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:bold;margin:8px auto}
+.av{width:56px;height:56px;border-radius:50%;border:3px solid transparent;color:#fff;font:bold 22px "Liberation Sans",Arial,sans-serif;font-family:inherit}
+.av.on{border-color:var(--ink);outline:2px solid var(--bg)}
+input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;font:16px "Liberation Sans",Arial,sans-serif;background:var(--card);color:var(--ink)}
+.note{background:var(--soft);border-left:4px solid var(--gold);padding:8px 12px;border-radius:6px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90%}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const W=[
+['أَبٌ','ab(un)','Ayah','هَذَا أَبِي','Ini ayahku','👨','Seorang ayah tersenyum'],
+['أُمٌّ','umm(un)','Ibu','هَذِهِ أُمِّي','Ini ibuku','👩','Seorang ibu tersenyum'],
+['أَخٌ','akh(un)','Saudara laki-laki','هَذَا أَخِي','Ini saudara laki-lakiku','👦','Seorang anak laki-laki'],
+['أُخْتٌ','ukht(un)','Saudara perempuan','هَذِهِ أُخْتِي','Ini saudara perempuanku','👧','Seorang anak perempuan'],
+['جَدٌّ','jadd(un)','Kakek','هَذَا جَدِّي','Ini kakekku','👴','Seorang kakek berambut putih'],
+['جَدَّةٌ','jaddah(tun)','Nenek','هَذِهِ جَدَّتِي','Ini nenekku','👵','Seorang nenek berambut putih'],
+['عَمٌّ','‘amm(un)','Paman (dari pihak ayah)','هَذَا عَمِّي','Ini pamanku (dari pihak ayah)','🧔','Seorang paman berjenggot'],
+['عَمَّةٌ','‘ammah(tun)','Bibi (dari pihak ayah)','هَذِهِ عَمَّتِي','Ini bibiku (dari pihak ayah)','👩‍🦱','Seorang bibi berambut ikal'],
+['خَالٌ','khal(un)','Paman (dari pihak ibu)','هَذَا خَالِي','Ini pamanku (dari pihak ibu)','👨‍🦲','Seorang paman berkepala plontos'],
+['خَالَةٌ','khalah(tun)','Bibi (dari pihak ibu)','هَذِهِ خَالَتِي','Ini bibiku (dari pihak ibu)','👩‍🦰','Seorang bibi berambut merah']];
+const LV=[{t:'Level 1 · Keluarga Inti',ids:[0,1,2,3],ex:'أَبٌ، أُمٌّ، أَخٌ، أُخْتٌ'},{t:'Level 2 · Keluarga Besar',ids:[4,5,6,7,8,9],ex:'جَدٌّ، جَدَّةٌ، عَمٌّ، عَمَّةٌ، خَالٌ، خَالَةٌ'},{t:'Level 3 · Kalimat Sederhana',ids:[0,1,2,3,4,5,6,7,8,9],ex:'هَذَا أَبِي',s:1}];
+const AV=['#7A5C0A','#1F5A3D','#8A3B12'];
+const fresh=()=>({screen:'onb',name:'',av:0,lvl:0,tab:'pohon',viewed:new Set(),stars:0,rep:new Set(),idx:0,list:[],lv:0,hl:null,q:null,res:null,
+ st:{size:28,hc:false,har:true,slow:false,alt:true}});
+let s=fresh(),toast='';
+const $=id=>document.getElementById(id);
+const ar=t=>s.st.har?t:t.replace(/[\u064B-\u065F\u0670]/g,'');
+const A=(t,c='')=>`<span class="ar ${c}" lang="ar" dir="rtl">${ar(t)}</span>`;
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=s.st.slow?.55:.9;speechSynthesis.speak(u)}catch(e){}};
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const hdr=(t,back,gear=true)=>`<header><span>${back?`<button data-a="go" data-v="${back}" aria-label="Kembali" style="margin:-8px 4px -8px -8px">←</button>`:''}${t}</span>${gear?'<button data-a="go" data-v="set" aria-label="Pengaturan aksesibilitas">⚙</button>':'<span></span>'}</header>`;
+const nav=a=>`<nav class="nav" aria-label="Menu utama">${[['home','Beranda'],['menu','Materi'],['act','Latihan'],['prof','Profil']].map(([k,l])=>`<button data-a="go" data-v="${k}" class="${a===k?'on':''}" ${a===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`;
+const pct=l=>{const L=LV[l];return Math.round(100*L.ids.filter(i=>s.viewed.has((L.s?'s':'w')+i)).length/L.ids.length)};
+
+const V={
+onb:()=>`<main style="padding-bottom:24px"><div class="c"><div class="avatar" style="background:var(--pri)">${A('ك')}</div><h2 style="margin:4px">Kalimati</h2>${A('كَلِمَاتِي','')}</div>
+<b>Pilih avatar</b><div class="row" style="margin:8px 0">${AV.map((c,i)=>`<button class="av ${s.av===i?'on':''}" style="background:${c}" data-a="av" data-v="${i}" aria-label="Avatar ${'ABC'[i]}">${'ABC'[i]}</button>`).join('')}</div>
+<label><b>Nama panggilan</b><input id="nm" maxlength="20" placeholder="Tulis namamu" value="${s.name}"></label>
+<p style="margin:12px 0 0"><b>Level awal</b></p>
+<button class="opt ${s.lvl===0?'ok':''}" data-a="lv" data-v="0">${s.lvl===0?'◉':'○'} Pemula</button><button class="opt ${s.lvl===1?'ok':''}" data-a="lv" data-v="1">${s.lvl===1?'◉':'○'} Sudah tahu sedikit</button>
+<div class="note">Kalimati tidak meminta email, lokasi, kamera, atau kontak. Datamu hanya tersimpan di perangkatmu.</div>
+<button class="btn" data-a="start">${A('ابْدَأْ')} · Mulai</button></main>`,
+home:()=>hdr('Kalimati')+`<main><div class="c">${A('مَرْحَبًا بِكَ','big')}<p style="margin:0">Selamat datang, ${s.name||'Sahabat Kalimati'}</p></div><div class="fam" aria-hidden="true">👨👩👦👧</div>
+<button class="btn" data-a="go" data-v="menu">${A('ابْدَأِ التَّعَلُّمَ')}<br>Mulai Belajar</button>
+<div class="tiles"><button data-a="go" data-v="menu">${A('الْمَوَادُّ')}Materi</button><button data-a="go" data-v="act">${A('التَّمَارِينُ')}Latihan</button><button data-a="go" data-v="prof">${A('الْمِلَفُّ')}Profil</button></div>
+<div class="card">★ ${s.stars} bintang terkumpul</div></main>`+nav('home'),
+menu:()=>hdr('Menu Materi')+`<main>${LV.map((L,i)=>{const lock=i===2&&pct(1)<100,p=pct(i);return `<button class="card ${lock?'lock':''}" style="display:block;width:100%;text-align:left;color:var(--ink);font-family:inherit;font-size:16px" data-a="open" data-v="${i}"><b>${L.t}</b><div style="text-align:right">${A(L.ex)}</div><div class="prog"><i style="width:${p}%"></i></div>${lock?'<b>Terkunci:</b> selesaikan Level 2':p===100?'Selesai ✓':p+'% dipelajari'}</button>`}).join('')}</main>`+nav('menu'),
+card:()=>{const c=s.list[s.idx],last=s.idx===s.list.length-1;return hdr(`Level ${s.lv+1}`,'menu')+`<main><p class="c" style="margin:0">${s.idx+1} / ${s.list.length}</p>
+<div class="img" role="img" aria-label="${c.alt}">${c.e}${s.st.alt?`<small>${c.alt}</small>`:''}</div>
+<div class="c">${A(c.a,'big')}<div>${c.l?c.l+' · ':''}<b>${c.m}</b></div></div>
+${c.x?`<div class="card" style="text-align:right">${A(c.x)}<div style="text-align:left">${c.xm}</div></div>`:''}
+<div class="row"><button class="btn" style="flex:2;margin:6px 0" data-a="say" data-v="${c.a}">♪ Dengarkan</button><button class="btn2" style="flex:1;margin:6px 0" data-a="tog" data-v="slow">${s.st.slow?'Pelan ✓':'Pelan'}</button></div>
+<div class="row"><button class="btn2" style="margin:6px 0" data-a="prev" ${s.idx?'':'disabled style="opacity:.4;margin:6px 0"'}>◀ Sebelumnya</button><button class="btn2" style="margin:6px 0" data-a="${last?'go':'next'}" data-v="menu">${last?'Selesai ✓':'Berikutnya ▶'}</button></div></main>`},
+act:()=>hdr('Aktivitas')+`<main><div class="tabs" role="tablist"><button data-a="tab" data-v="pohon" class="${s.tab==='pohon'?'on':''}">Pohon Keluarga</button><button data-a="tab" data-v="cocok" class="${s.tab==='cocok'?'on':''}">Cocokkan</button></div>${s.tab==='pohon'?tree():quiz()}</main>`+nav('act'),
+fb:()=>{const r=s.res,ok=r.score>=4;return hdr('Hasil Latihan','act')+`<main><div class="c">${A(ok?'أَحْسَنْتَ!':'حَاوِلْ مَرَّةً أُخْرَى','big')}<h2 style="margin:0">Skor ${r.score} dari 5</h2><div style="font-size:28px;color:var(--gold)" aria-label="${r.score} bintang">${'★'.repeat(r.score)}${'☆'.repeat(5-r.score)}</div></div>
+${r.wr.length?r.wr.map(w=>`<div class="card"><b>Arti ${A(w.a)} ?</b><div class="opt no">✗ Jawabanmu: ${w.pick}</div><div class="opt ok">✓ Jawaban benar: ${w.m}</div><div>${w.l} = ${w.m}. Ayo coba lagi!</div></div>`).join(''):'<div class="card">Semua jawabanmu benar. Hebat!</div>'}
+<div class="row"><button class="btn2" data-a="again">Ulangi</button><button class="btn" data-a="go" data-v="menu">Lanjut</button></div><button class="btn2" data-a="go" data-v="prof">Lihat progres</button></main>`},
+prof:()=>hdr('Profil & Progres')+`<main><div class="avatar" style="background:${AV[s.av]}">${(s.name||'S')[0].toUpperCase()}</div><p class="c" style="margin:0"><b>${s.name||'Sahabat'}</b> · ★ ${s.stars} bintang</p>
+${LV.map((L,i)=>`<div class="card">${L.t}<div class="prog" role="progressbar" aria-valuenow="${pct(i)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct(i)}%"></i></div>${pct(i)}%</div>`).join('')}
+<b>Perlu diulang:</b><div style="margin-top:6px">${s.rep.size?[...s.rep].map(i=>`<span class="chip">${A(W[i][0])}</span>`).join(''):'Belum ada. Kerjakan latihan dulu.'}</div>
+<button class="btn2" data-a="reset">Hapus data saya</button></main>`+nav('prof'),
+set:()=>hdr('Aksesibilitas','home',false)+`<main><div class="set" style="display:block"><b>Ukuran huruf Arab</b><div class="seg" role="group">${[[24,'Kecil'],[28,'Standar'],[32,'Besar'],[40,'Sangat besar']].map(([n,l])=>`<button data-a="size" data-v="${n}" class="${s.st.size===n?'on':''}">${l}</button>`).join('')}</div><div class="c">${A('أَبٌ · أُمٌّ')}</div></div>
+${[['hc','Kontras tinggi'],['har','Tampilkan harakat'],['slow','Audio diperlambat'],['alt','Deskripsi gambar']].map(([k,l])=>`<div class="set"><span>${l}</span><button class="sw" role="switch" aria-checked="${s.st[k]}" data-a="tog" data-v="${k}">${s.st[k]?'Aktif':'Mati'}</button></div>`).join('')}
+<div class="note">Pengaturan langsung berlaku di seluruh aplikasi. Audio memakai suara bahasa Arab dari perangkatmu bila tersedia.</div></main>`};
+
+function tree(){const n=(i,l)=>`<button class="node ${s.hl===i?'hl':''}" data-a="node" data-v="${i}" aria-label="${W[i][2]}">${l}${A(W[i][0])}</button>`;
+return `<div class="tree"><div class="r">${n(4,'👴')}${n(5,'👵')}</div><div class="r">${n(0,'👨')}${n(1,'👩')}</div><div class="r">${n(2,'👦')}${n(3,'👧')}</div></div>
+${s.hl!==null?`<div class="bubble">♪ ${A(W[s.hl][0])} = <b>${W[s.hl][2]}</b></div>`:''}<p class="c">Ketuk anggota keluarga untuk mendengar katanya</p>`}
+function quiz(){const q=s.q;if(!q)return `<div class="card c"><h3 style="margin-top:0">Kuis Cocokkan</h3><p>Pilih arti yang tepat untuk 5 kata Arab. Cukup ketuk jawabannya, tanpa menyeret.</p><button class="btn" data-a="qstart">Mulai Kuis</button></div>`;
+const it=q.items[q.i];return `<p class="c" style="margin:0">Soal ${q.i+1} / 5</p><div class="c">${A(it.w[0],'big')}</div><p class="c" style="margin:0">Apa artinya?</p>
+${it.o.map((o,k)=>{let c='';if(it.pick!==undefined){if(o===it.w[2])c='ok';else if(k===it.pick)c='no'}return `<button class="opt ${c}" data-a="pick" data-v="${k}" ${it.pick!==undefined?'disabled':''}>${c==='ok'?'✓ ':c==='no'?'✗ ':''}${o}</button>`}).join('')}
+${it.pick!==undefined?`<button class="btn" data-a="qnext">${q.i===4?'Lihat Hasil':'Berikutnya'}</button>`:''}`}
+
+function R(){const r=document.documentElement;r.style.setProperty('--ar',s.st.size+'px');r.classList.toggle('hc',s.st.hc);
+if(s.screen==='card'){const c=s.list[s.idx];s.viewed.add(c.k)}
+$('app').innerHTML=V[s.screen]()+(toast?`<div class="toast" role="status">${toast}</div>`:'');window.scrollTo(0,0)}
+const flash=t=>{toast=t;R();setTimeout(()=>{toast='';R()},1800)};
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+if(a==='go'){s.screen=v;if(v==='act')s.q=null}
+else if(a==='av'){const n=$('nm');if(n)s.name=n.value;s.av=+v}else if(a==='lv'){const n=$('nm');if(n)s.name=n.value;s.lvl=+v}
+else if(a==='start'){s.name=($('nm').value||'').trim();s.screen='home'}
+else if(a==='open'){const i=+v;if(i===2&&pct(1)<100)return flash('Selesaikan Level 2 dulu ya.');s.lv=i;s.idx=0;
+ s.list=LV[i].ids.map(j=>{const w=W[j];return i===2?{a:w[3],l:'',m:w[4],e:w[5],alt:w[6],k:'s'+j}:{a:w[0],l:w[1],m:w[2],x:w[3],xm:w[4],e:w[5],alt:w[6],k:'w'+j}});s.screen='card'}
+else if(a==='next')s.idx++;else if(a==='prev')s.idx--;
+else if(a==='say')say(v);
+else if(a==='tab'){s.tab=v;s.hl=null}
+else if(a==='node'){s.hl=+v;say(W[+v][0])}
+else if(a==='qstart'||a==='again'){s.q={i:0,sc:0,wr:[],items:shuffle([...W.keys()]).slice(0,5).map(i=>({w:W[i],id:i,o:shuffle([W[i][2],...shuffle(W.filter((_,j)=>j!==i).map(x=>x[2])).slice(0,2)])}))};s.tab='cocok';s.screen='act'}
+else if(a==='pick'){const it=s.q.items[s.q.i],o=it.o[+v];it.pick=+v;if(o===it.w[2])s.q.sc++;else{s.q.wr.push({a:it.w[0],l:it.w[1],m:it.w[2],pick:o});s.rep.add(it.id)}}
+else if(a==='qnext'){if(s.q.i<4)s.q.i++;else{s.res={score:s.q.sc,wr:s.q.wr};s.stars+=s.q.sc;s.q=null;s.screen='fb'}}
+else if(a==='size')s.st.size=+v;else if(a==='tog')s.st[v]=!s.st[v];
+else if(a==='reset'){s=fresh()}
+R()});
+R();
+</script>
+</body>
+</html>
